@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f7f8f7;
+  --surface-2: #eef1f0;
+  --ink: #0f1f1c;
+  --muted: #5f6b68;
+  --line: #dde3e1;
+  --brand: #0f766e;
+  --brand-dark: #0b5e58;
+  --accent: #f26b3a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--ink);
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+html, body { height: 100%; }
+body {
+  background: var(--background);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-primary {
+  @apply inline-flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold text-white shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50;
+  background: var(--brand);
+}
+.btn-primary:not(:disabled):hover { background: var(--brand-dark); }
+
+.icon-btn {
+  @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--muted)] transition hover:bg-[var(--surface-2)] hover:text-[var(--ink)];
+}
+
+.chip-link {
+  @apply inline-flex h-8 items-center gap-1 rounded-full border border-[var(--line)] bg-white px-3 text-xs font-medium transition hover:border-[var(--brand)];
+}
