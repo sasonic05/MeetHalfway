@@ -85,23 +85,38 @@ export async function computeMeeting(providers: Providers, req: MeetingComputeRe
   const radius = venueSearchRadius(spreadMeters);
   const seen = new Set<string>();
   const venues: Venue[] = [];
-  const perArea = await Promise.all(
-    areas.map((a) => providers.places.searchNearby(a.center, radius, req.categories, 10).catch((e: Error) => {
-      notes.push(`Venue search failed near ${a.label}: ${e.message}`);
-      return [] as Venue[];
+  // Search each selected category separately. A single combined Google Places
+  // search is popularity-ranked and can let one category (often malls) crowd
+  // out parks, cinemas and other useful choices.
+  const requestedCategories = [...new Set(req.categories.map((c) => c === "food_court" ? "mall" : c))];
+  const categorySearches = await Promise.all(
+    areas.flatMap((a) => requestedCategories.map(async (category) => {
+      try {
+        const found = await providers.places.searchNearby(a.center, radius, [category], 5);
+        return { area: a.label, category, found };
+      } catch (e) {
+        notes.push(`Venue search failed for ${category} near ${a.label}: ${e instanceof Error ? e.message : "Unknown error"}`);
+        return { area: a.label, category, found: [] as Venue[] };
+      }
     })),
   );
-  // Interleave so every area contributes.
-  for (let i = 0; i < 10; i++) {
-    for (const list of perArea) {
-      const v = list[i];
-      if (v && !seen.has(v.id)) {
-        seen.add(v.id);
-        venues.push(v);
+
+  // Round-robin categories and areas to preserve variety in the final shortlist.
+  const categoriesInOrder = requestedCategories;
+  const areaLabels = areas.map((a) => a.label);
+  for (let itemIndex = 0; itemIndex < 5; itemIndex++) {
+    for (const category of categoriesInOrder) {
+      for (const areaLabel of areaLabels) {
+        const list = categorySearches.find((x) => x.category === category && x.area === areaLabel)?.found ?? [];
+        const v = list[itemIndex];
+        if (v && !seen.has(v.id)) {
+          seen.add(v.id);
+          venues.push(v);
+        }
       }
     }
   }
-  const MAX_VENUES = 12;
+  const MAX_VENUES = 18;
   const shortlist = venues.slice(0, MAX_VENUES);
   if (!shortlist.length) {
     throw new Error("No venues of the selected types were found near the fairest meeting areas. Try more categories.");

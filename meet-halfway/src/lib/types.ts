@@ -45,10 +45,9 @@ export const VENUE_CATEGORIES: { id: VenueCategory; label: string }[] = [
   { id: "mall", label: "Shopping malls" },
   { id: "entertainment", label: "Entertainment" },
   { id: "cinema", label: "Cinemas" },
-  { id: "park", label: "Parks" },
+  { id: "park", label: "Parks & green spaces"},
   { id: "recreation", label: "Recreation" },
   { id: "attraction", label: "Attractions" },
-  { id: "food_court", label: "Food courts" },
   { id: "other", label: "Other public places" },
 ];
 

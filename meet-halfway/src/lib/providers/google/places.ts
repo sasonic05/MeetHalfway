@@ -7,13 +7,13 @@ import { googleFetch } from "./common";
 const CATEGORY_TYPES: Record<VenueCategory, string[]> = {
   restaurant: ["restaurant"],
   cafe: ["cafe", "coffee_shop"],
-  mall: ["shopping_mall"],
+  mall: ["shopping_mall", "food_court"],
   entertainment: ["amusement_center", "bowling_alley", "karaoke", "arcade"],
   cinema: ["movie_theater"],
   park: ["park"],
   recreation: ["community_center", "sports_complex", "ice_skating_rink"],
   attraction: ["tourist_attraction", "museum", "zoo", "aquarium"],
-  food_court: ["food_court"],
+  food_court: [],
   other: ["library", "plaza", "visitor_center"],
 };
 
@@ -21,6 +21,8 @@ const TYPE_TO_CATEGORY = new Map<string, VenueCategory>();
 for (const [cat, types] of Object.entries(CATEGORY_TYPES) as [VenueCategory, string[]][]) {
   for (const t of types) TYPE_TO_CATEGORY.set(t, cat);
 }
+// Food courts are included under Shopping malls in the category filter.
+TYPE_TO_CATEGORY.set("food_court", "mall");
 
 interface Place {
   id: string;
