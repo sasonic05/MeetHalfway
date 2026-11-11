@@ -8,7 +8,7 @@ export function LogoMark({
 }) {
   return (
     <img
-      src="/meet-halfway-logo.png"
+  src="/meet-halfway-logo.png
       width={size}
       height={size}
       className={className}
